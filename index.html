@@ -108,6 +108,11 @@
       margin-bottom: 10px; background: #fff; cursor: pointer;
       transition: border-color .15s, box-shadow .15s;
     }
+    .post-item.is-overdue { border-left: 4px solid var(--red); background: #fff8f8; }
+    .post-item.is-soon { border-left: 4px solid var(--amber); background: #fffdf5; }
+    .top5-card { border: 1px solid #fecaca; background: #fef2f2; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .rank-fast { background: #ecfdf5; }
+    .rank-slow { background: #fef2f2; }
     .post-item:hover { border-color: #94a3b8; box-shadow: 0 3px 10px rgba(15,23,42,.06); }
     .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
     .post-title { font-size: 15px; font-weight: 700; color: var(--navy); }
@@ -295,18 +300,25 @@
 
         <div class="pill-tabs">
           <button class="pill-tab active" onclick="setTaskFilter('ALL', this)">Tất cả</button>
+          <button class="pill-tab" onclick="setTaskFilter('URGENT', this)">🚨 Gấp / Quá hạn</button>
           <button class="pill-tab" onclick="setTaskFilter('PENDING', this)">Chưa làm</button>
           <button class="pill-tab" onclick="setTaskFilter('DONE', this)">Đã làm / Đã đọc</button>
-          <button class="pill-tab" onclick="setTaskFilter('THONG_BAO', this)">Thông báo (Drive)</button>
+          <button class="pill-tab" onclick="setTaskFilter('THONG_BAO', this)">Thông báo</button>
           <button class="pill-tab" onclick="setTaskFilter('KHAO_SAT', this)">Khảo sát</button>
         </div>
 
         <div id="postsList"></div>
       </section>
 
-      <!-- TAB 2: THEO DÕI & LỌC TIẾN ĐỘ (ADMIN: 15 NHÓM, LEADER: NHÓM MÌNH + NHẤN HỘ) -->
+      <!-- TAB 2: THEO DÕI & BÁO CÁO THÁNG (ADMIN: 15 NHÓM, LEADER: NHÓM MÌNH) -->
       <section id="tabReport" class="hidden">
-        <div class="card">
+        <div class="pill-tabs" style="margin-bottom:10px;">
+          <button class="pill-tab active" id="rpModePostBtn" onclick="switchReportMode('POST')">📌 Theo từng bài</button>
+          <button class="pill-tab" id="rpModeMonthBtn" onclick="switchReportMode('MONTH')">📅 Báo cáo hàng tháng</button>
+        </div>
+
+        <!-- CHẾ ĐỘ 1: THEO TỪNG BÀI -->
+        <div id="rpModePost" class="card">
           <div class="card-title">📊 Theo dõi & Lọc Tiếp viên Đã làm / Chưa làm</div>
           <div class="field">
             <label>Chọn Thông báo hoặc Khảo sát</label>
@@ -343,6 +355,85 @@
               </thead>
               <tbody id="reportTableBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ 2: BÁO CÁO HÀNG THÁNG (TOP 5 CHẬM + XẾP HẠNG 15 NHÓM NHANH/CHẬM) -->
+        <div id="rpModeMonth" class="hidden">
+          <div class="card">
+            <div class="card-title">📅 Báo cáo tổng hợp hàng tháng</div>
+            <div class="row-flex" style="margin-bottom:12px;">
+              <div class="field" style="flex:1; min-width:130px; margin:0;">
+                <label>Chọn tháng</label>
+                <select id="monthSelect" onchange="loadMonthlyReport()"></select>
+              </div>
+              <div class="field hidden" id="wrapMonthGroupFilter" style="flex:1; min-width:130px; margin:0;">
+                <label>Lọc theo nhóm</label>
+                <select id="monthGroupSelect" onchange="loadMonthlyReport()">
+                  <option value="ALL">Toàn Liên đội 1 (15 nhóm)</option>
+                  <option value="1.01">Nhóm 1.01</option><option value="1.02">Nhóm 1.02</option>
+                  <option value="1.03">Nhóm 1.03</option><option value="1.04">Nhóm 1.04</option>
+                  <option value="1.05">Nhóm 1.05</option><option value="1.06">Nhóm 1.06</option>
+                  <option value="1.07">Nhóm 1.07</option><option value="1.08">Nhóm 1.08</option>
+                  <option value="1.09">Nhóm 1.09</option><option value="1.10">Nhóm 1.10</option>
+                  <option value="1.11">Nhóm 1.11</option><option value="1.12">Nhóm 1.12</option>
+                  <option value="1.13">Nhóm 1.13</option><option value="1.14">Nhóm 1.14</option>
+                  <option value="1.15">Nhóm 1.15</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box"><div class="stat-num" id="mrPosts">0</div><div class="stat-lbl">Tổng bài tháng</div></div>
+              <div class="stat-box"><div class="stat-num" style="color:var(--blue)" id="mrSurveys">0</div><div class="stat-lbl">Khảo sát</div></div>
+              <div class="stat-box"><div class="stat-num" style="color:var(--red)" id="mrNotices">0</div><div class="stat-lbl">Thông báo</div></div>
+            </div>
+
+            <!-- TOP 5 THƯỜNG XUYÊN NỘP CHẬM / KHÔNG NỘP -->
+            <div class="top5-card">
+              <div class="row-flex" style="justify-content:space-between; margin-bottom:8px;">
+                <div style="font-weight:800; font-size:14px; color:var(--red);">🔥 Top 5 thường xuyên nộp chậm / không nộp</div>
+                <div class="row-flex">
+                  <button class="btn btn-gold btn-sm" onclick="copyTop5ForZalo()">📋 Copy Top 5</button>
+                  <button class="btn btn-outline btn-sm" onclick="exportMonthlyCSV()">⬇ Xuất Excel tháng</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Mã TV</th><th>Họ và tên</th><th>Nhóm</th><th>Không nộp</th><th>Nộp trễ</th></tr></thead>
+                  <tbody id="top5SlowBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- XẾP HẠNG 15 NHÓM NHANH / CHẬM (CHỈ NHÓM 1 / ADMIN) -->
+            <div id="groupRankingBox" class="hidden" style="margin-bottom:14px;">
+              <div style="font-weight:800; font-size:14.5px; color:var(--navy); margin-bottom:6px;">🏆 Tổng kết xếp hạng 15 Nhóm (Nhanh nhất → Chậm nhất)</div>
+              <p class="muted" style="font-size:12px; margin-bottom:8px;">Xếp hạng theo % hoàn thành, % đúng hạn và tốc độ phản hồi trung bình. Bấm vào nhóm để xem Top 5 của nhóm đó.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Hạng</th><th>Nhóm</th><th>Hoàn thành</th><th>Đúng hạn</th><th>Trễ / Chưa</th><th>TB phản hồi</th></tr></thead>
+                  <tbody id="groupRankingBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CHI TIẾT TỪNG THÀNH VIÊN TRONG THÁNG -->
+            <div style="font-weight:700; font-size:14px; color:var(--navy); margin-bottom:6px;">📋 Chi tiết nộp bài theo từng tiếp viên</div>
+            <div class="row-flex" style="margin-bottom:8px;">
+              <input type="text" id="monthMemberSearch" placeholder="🔍 Tìm Mã TV hoặc Họ tên..." oninput="renderMonthlyMembers()" style="flex:1; min-width:160px;">
+              <select id="monthMemberFilter" onchange="renderMonthlyMembers()" style="width:auto;">
+                <option value="ALL">Tất cả thành viên</option>
+                <option value="SLOW">Chỉ người nộp chậm / chưa nộp</option>
+                <option value="GOOD">Đạt 100% đúng hạn</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã TV</th><th>Họ và tên</th><th>Nhóm</th><th>Đúng hạn</th><th>Trễ</th><th>Chưa nộp</th></tr></thead>
+                <tbody id="monthMembersBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -517,6 +608,8 @@ let STATE = {
   taskFilter: 'ALL',
   currentPost: null,
   reportData: null,
+  reportMode: 'POST',
+  monthlyData: null,
   reportSubtab: 'PENDING',
   reportGroup: 'ALL',
   readTimer: null,
@@ -917,29 +1010,56 @@ function setTaskFilter(f, btn) {
   renderPostsList();
 }
 
+function getDeadlineFlag(deadlineStr, myResult) {
+  if (!deadlineStr) return { code: 'NONE', priority: 3, html: '' };
+  const m = String(deadlineStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return { code: 'NONE', priority: 3, html: '' };
+  const dlEnd = new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59).getTime();
+  const now = Date.now();
+  if (myResult) {
+    // Kiểm tra có nộp trễ hạn không
+    let subMs = 0;
+    const sm = String(myResult.submittedAt || '').match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+    if (sm) subMs = new Date(+sm[3], +sm[2] - 1, +sm[1], +sm[4], +sm[5]).getTime();
+    if (subMs > dlEnd) return { code: 'LATE_DONE', priority: 4, html: '<span class="badge badge-amber">Nộp trễ hạn</span>' };
+    return { code: 'DONE', priority: 5, html: '' };
+  }
+  const diffHours = (dlEnd - now) / 3600000;
+  if (diffHours < 0) return { code: 'OVERDUE', priority: 0, html: '<span class="badge badge-red">🚨 QUÁ HẠN</span>' };
+  if (diffHours <= 24) return { code: 'SOON', priority: 1, html: '<span class="badge badge-amber">⚠ SẮP HẾT HẠN</span>' };
+  return { code: 'OPEN', priority: 2, html: '' };
+}
+
 function renderPostsList() {
   const box = document.getElementById('postsList');
-  let list = STATE.posts;
-  if (STATE.taskFilter === 'PENDING') list = list.filter(p => !p.myResult);
-  if (STATE.taskFilter === 'DONE') list = list.filter(p => p.myResult);
-  if (STATE.taskFilter === 'THONG_BAO' || STATE.taskFilter === 'KHAO_SAT') list = list.filter(p => p.type === STATE.taskFilter);
+  let list = STATE.posts.map(p => ({ p, flag: getDeadlineFlag(p.deadline, p.myResult) }));
+
+  // Tự động đẩy bài QUÁ HẠN và SẮP HẾT HẠN lên trên cùng!
+  list.sort((a, b) => a.flag.priority - b.flag.priority);
+
+  if (STATE.taskFilter === 'URGENT') list = list.filter(x => x.flag.code === 'OVERDUE' || x.flag.code === 'SOON');
+  if (STATE.taskFilter === 'PENDING') list = list.filter(x => !x.p.myResult);
+  if (STATE.taskFilter === 'DONE') list = list.filter(x => x.p.myResult);
+  if (STATE.taskFilter === 'THONG_BAO' || STATE.taskFilter === 'KHAO_SAT') list = list.filter(x => x.p.type === STATE.taskFilter);
 
   if (!list.length) {
     box.innerHTML = '<div class="card muted" style="text-align:center;">Không có bài nào trong mục này.</div>';
     return;
   }
 
-  box.innerHTML = list.map(p => {
+  box.innerHTML = list.map(({ p, flag }) => {
     const isTB = p.type === 'THONG_BAO';
     const done = !!p.myResult;
     const statusText = done
       ? (isTB ? `✓ Đã Đọc • ${p.myResult.submittedAt}` : `✓ Đã Làm • ${p.myResult.submittedAt}`)
       : '⏳ Chưa làm';
+    const extraCls = flag.code === 'OVERDUE' ? ' is-overdue' : (flag.code === 'SOON' ? ' is-soon' : '');
     return `
-      <div class="post-item" onclick="openPost('${p.id}')">
+      <div class="post-item${extraCls}" onclick="openPost('${p.id}')">
         <div class="post-head">
           <div class="row-flex">
             <span class="badge ${isTB ? 'badge-red' : 'badge-blue'}">${isTB ? '🔴 THÔNG BÁO' : '📋 KHẢO SÁT'}</span>
+            ${flag.html}
             ${p.scopeGroup !== 'ALL' ? `<span class="badge badge-navy">Nhóm ${p.scopeGroup}</span>` : ''}
           </div>
           <span class="badge ${done ? 'badge-green' : 'badge-amber'}">${statusText}</span>
@@ -1420,12 +1540,132 @@ async function handleAdminReset() {
   if (res.ok) document.getElementById('resetTargetCode').value = '';
 }
 
+function switchReportMode(mode) {
+  STATE.reportMode = mode;
+  document.getElementById('rpModePostBtn').classList.toggle('active', mode === 'POST');
+  document.getElementById('rpModeMonthBtn').classList.toggle('active', mode === 'MONTH');
+  document.getElementById('rpModePost').classList.toggle('hidden', mode !== 'POST');
+  document.getElementById('rpModeMonth').classList.toggle('hidden', mode !== 'MONTH');
+  if (mode === 'MONTH') loadMonthlyReport();
+  else loadReport();
+}
+
+async function loadMonthlyReport(overrideGroup) {
+  const selMonth = document.getElementById('monthSelect');
+  const monthKey = selMonth.value || '';
+  const grpSel = document.getElementById('monthGroupSelect');
+  if (overrideGroup !== undefined && grpSel) grpSel.value = overrideGroup;
+  const grp = STATE.user.perm === 'ADMIN' ? (grpSel.value || 'ALL') : STATE.user.group;
+
+  document.getElementById('wrapMonthGroupFilter').classList.toggle('hidden', STATE.user.perm !== 'ADMIN');
+  const res = await callServer('apiGetMonthlyReport', STATE.token, monthKey, grp);
+  if (!res.ok) return showToast(res.message);
+  STATE.monthlyData = res;
+
+  // Cập nhật danh sách tháng
+  if (!selMonth.options.length || selMonth.options.length !== res.availableMonths.length) {
+    selMonth.innerHTML = res.availableMonths.map(m => `<option value="${m}" ${m===res.monthKey?'selected':''}>Tháng ${m.split('-')[1]}/${m.split('-')[0]}</option>`).join('');
+  }
+  document.getElementById('mrPosts').textContent = res.postCount;
+  document.getElementById('mrSurveys').textContent = res.surveyCount;
+  document.getElementById('mrNotices').textContent = res.noticeCount;
+
+  // Top 5 hay nộp chậm / không nộp
+  const t5Body = document.getElementById('top5SlowBody');
+  if (!res.top5Slow.length) {
+    t5Body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">🎉 Tuyệt vời! Không có ai nộp chậm hay bỏ sót trong tháng này.</td></tr>';
+  } else {
+    t5Body.innerHTML = res.top5Slow.map((m, i) => `
+      <tr>
+        <td><strong>#${i+1}</strong></td>
+        <td><strong>${m.code}</strong></td>
+        <td>${escapeHtml(m.name)}</td>
+        <td>${m.group}</td>
+        <td><span class="badge badge-red">${m.missing + m.pendingOpen} bài</span></td>
+        <td><span class="badge badge-amber">${m.late} bài</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // Xếp hạng 15 nhóm nhanh/chậm (chỉ ADMIN / Nhóm 1)
+  const rankBox = document.getElementById('groupRankingBox');
+  rankBox.classList.toggle('hidden', !res.isAdmin);
+  if (res.isAdmin) {
+    const n = res.groupRanking.length;
+    document.getElementById('groupRankingBody').innerHTML = res.groupRanking.map((g, idx) => {
+      const medal = idx === 0 ? '🥇 #1' : (idx === 1 ? '🥈 #2' : (idx === 2 ? '🥉 #3' : (idx >= n - 3 && n >= 6 ? `🐢 #${idx+1}` : `#${idx+1}`)));
+      const cls = idx < 3 ? 'rank-fast' : (idx >= n - 3 && n >= 6 ? 'rank-slow' : '');
+      return `
+        <tr class="${cls}" style="cursor:pointer;" onclick="loadMonthlyReport('${g.group}')">
+          <td><strong>${medal}</strong></td>
+          <td><strong>Nhóm ${g.group}</strong></td>
+          <td><strong>${g.donePct}%</strong> (${g.done}/${g.expected})</td>
+          <td>${g.onTime}</td>
+          <td>${g.late} trễ / <span style="color:var(--red)">${g.missing} chưa</span></td>
+          <td>${g.avgHours !== null ? g.avgHours + ' giờ' : '—'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  renderMonthlyMembers();
+}
+
+function renderMonthlyMembers() {
+  if (!STATE.monthlyData) return;
+  const q = (document.getElementById('monthMemberSearch').value || '').trim().toLowerCase();
+  const flt = document.getElementById('monthMemberFilter').value;
+  let list = STATE.monthlyData.memberList;
+  if (flt === 'SLOW') list = list.filter(m => m.penaltyScore > 0);
+  if (flt === 'GOOD') list = list.filter(m => m.penaltyScore === 0);
+  if (q) list = list.filter(m => m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+
+  const body = document.getElementById('monthMembersBody');
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">Không có dữ liệu phù hợp.</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(m => `
+    <tr>
+      <td><strong>${m.code}</strong></td>
+      <td>${escapeHtml(m.name)}</td>
+      <td>${m.group}</td>
+      <td style="color:var(--green); font-weight:700;">${m.onTime}</td>
+      <td style="color:var(--amber); font-weight:700;">${m.late}</td>
+      <td style="color:var(--red); font-weight:700;">${m.missing + m.pendingOpen}</td>
+    </tr>
+  `).join('');
+}
+
+function copyTop5ForZalo() {
+  if (!STATE.monthlyData || !STATE.monthlyData.top5Slow.length) return showToast('Không có ai nộp chậm trong tháng này!');
+  const d = STATE.monthlyData;
+  const header = `🔥 TOP 5 NỘP CHẬM / CHƯA NỘP - THÁNG ${d.monthKey} (${d.scopeGroup==='ALL'?'TOÀN ĐỘI 1':'NHÓM '+d.scopeGroup})\n`;
+  const lines = d.top5Slow.map((m, i) => `${i+1}. ${m.code} - ${m.name} (${m.group}): ${m.missing + m.pendingOpen} chưa nộp, ${m.late} nộp trễ`).join('\n');
+  navigator.clipboard.writeText(header + lines).then(() => showToast('Đã copy Top 5 để gửi Zalo!'));
+}
+
+function exportMonthlyCSV() {
+  if (!STATE.monthlyData) return;
+  const d = STATE.monthlyData;
+  const rows = [['Thang','MaTV','HoTen','Nhom','TongBai','DungHan','NopTre','ChuaNopQuaHan','ChuaNopConHan','ThoiGianPhanHoiTB_Gio']];
+  d.memberList.forEach(m => rows.push([d.monthKey, m.code, m.name, m.group, m.totalAssigned, m.onTime, m.late, m.missing, m.pendingOpen, m.avgHours === null ? '' : m.avgHours]));
+  const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `BaoCaoThang_${d.monthKey}_${d.scopeGroup}.csv`;
+  a.click();
+}
+
 function switchMainTab(name) {
   ['Tasks','Report','Create','Directory','Account'].forEach(t => {
     document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
     document.getElementById('nav' + t).classList.toggle('active', t === name);
   });
-  if (name === 'Report') loadReport();
+  if (name === 'Report') {
+    if (STATE.reportMode === 'MONTH') loadMonthlyReport();
+    else loadReport();
+  }
   if (name === 'Directory') loadDirectory();
 }
 
