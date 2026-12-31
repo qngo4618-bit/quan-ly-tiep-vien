@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quản lý Tiếp viên - Liên đội 1</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-light: #133c6e;
+      --gold: #d4af37;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --green-bg: #d1fae5;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 86px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 13px 16px;
+      position: sticky; top: 0; z-index: 30;
+      box-shadow: 0 2px 10px rgba(11,37,69,.18);
+    }
+    .topbar-inner {
+      max-width: 820px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(212,175,55,.18); border: 1px solid rgba(212,175,55,.5);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; }
+    .brand p { font-size: 11.5px; color: #cbd5e1; }
+    .demo-pill {
+      font-size: 11px; background: rgba(212,175,55,.22); color: #fde68a;
+      border: 1px solid rgba(212,175,55,.45); padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .container { max-width: 820px; margin: 14px auto; padding: 0 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.04);
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; color: var(--navy); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 15px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: transform .08s, opacity .15s, background .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: #111827; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="url"], textarea, select {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(11,37,69,.1); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-navy { background: #e2e8f0; color: var(--navy); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: center; }
+    .stat-num { font-size: 21px; font-weight: 800; color: var(--navy); }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+    .post-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-bottom: 10px; background: #fff; cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .post-item:hover { border-color: #94a3b8; box-shadow: 0 3px 10px rgba(15,23,42,.06); }
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .post-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .post-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+    .tabs-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 6px 4px 10px;
+      z-index: 40; box-shadow: 0 -2px 10px rgba(15,23,42,.06);
+    }
+    .tab-btn {
+      position: relative; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 10px;
+    }
+    .tab-btn span.ico { font-size: 18px; }
+    .tab-btn.active { color: var(--navy); background: #eef2f9; }
+    .nav-dot {
+      position: absolute; top: 2px; right: 4px; background: var(--red); color: #fff;
+      font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; padding: 0 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.6);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal {
+      background: #fff; width: 100%; max-width: 780px; max-height: 94vh;
+      border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 640px) { .modal { border-radius: 16px; } }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; position: relative; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid var(--border); background: #f8fafc; }
+
+    /* Reading & Drive Embed */
+    .reading-timer {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700;
+    }
+    .reading-timer.ready { background: var(--green-bg); border-color: #6ee7b7; color: #065f46; }
+    .doc-viewer-wrap {
+      position: relative; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; background: #f8fafc;
+    }
+    .doc-iframe { width: 100%; height: 54vh; border: none; display: block; background: #fff; }
+    .doc-text-box {
+      padding: 16px; max-height: 46vh; overflow-y: auto; white-space: pre-wrap;
+      font-size: 14.5px; line-height: 1.7; background: #fff; user-select: none;
+    }
+    .watermark-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .watermark-text {
+      transform: rotate(-24deg); font-size: 20px; font-weight: 800;
+      color: rgba(11,37,69,.09); white-space: nowrap; text-align: center;
+    }
+    .quiz-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px; background: #f8fafc;
+    }
+    .quiz-opt {
+      display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: 8px; margin-top: 7px;
+      background: #fff; cursor: pointer; font-size: 13.5px;
+    }
+    .quiz-opt input { margin-top: 3px; }
+
+    .group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 10px 0 12px; }
+    .group-chip {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      background: #fff; cursor: pointer; transition: all .15s;
+    }
+    .group-chip.active { border-color: var(--navy); background: #eef2f9; box-shadow: 0 0 0 2px rgba(11,37,69,.12); }
+    .bar-bg { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; background: var(--green); border-radius: 99px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 11.5px; }
+
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 600; z-index: 100; display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,.22); max-width: 92vw; text-align: center;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .row-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pill-tab {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .pill-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .q-editor { border: 1px dashed #cbd5e1; border-radius: 10px; padding: 11px; margin-bottom: 10px; background: #f8fafc; }
+    .pending-box { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">✈</div>
+        <div>
+          <h1>Quản lý Tiếp viên • Liên đội 1</h1>
+          <p id="topUserSub">Hệ thống Thông báo (Drive) & Khảo sát</p>
+        </div>
+      </div>
+      <div id="modeBadge" class="demo-pill hidden">CHẾ ĐỘ CHẠY THỬ</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginView" class="container" style="max-width:440px; margin-top:24px;">
+    <div class="card">
+      <div class="card-title">🔐 Đăng nhập nội bộ Liên đội 1</div>
+      <p class="muted" style="margin-bottom:14px;">Chỉ 676 tiếp viên trong danh sách Liên đội 1 mới được phép truy cập.</p>
+
+      <div id="stepCode">
+        <div class="field">
+          <label>Mã Tiếp Viên (4 chữ số)</label>
+          <input type="text" id="loginCode" placeholder="VD: 0823, 0299, 5973..." inputmode="numeric" maxlength="6">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="handleCheckCode()">Tiếp tục →</button>
+      </div>
+
+      <div id="stepLogin" class="hidden">
+        <div class="muted" style="margin-bottom:10px;">Xin chào: <strong id="foundNameLogin" style="color:var(--navy)"></strong></div>
+        <div class="field"><label>Mật khẩu</label><input type="password" id="loginPassword" placeholder="Nhập mật khẩu"></div>
+        <div class="row-flex">
+          <button class="btn btn-outline" onclick="resetLoginStep()">← Đổi mã</button>
+          <button class="btn btn-primary" style="flex:1" onclick="handleLogin()">Đăng nhập</button>
+        </div>
+      </div>
+
+      <div id="stepSetup" class="hidden">
+        <div class="badge badge-amber" style="margin-bottom:8px;">Kích hoạt tài khoản lần đầu</div>
+        <div class="muted" style="margin-bottom:10px;">Tiếp viên: <strong id="foundNameSetup" style="color:var(--navy)"></strong></div>
+        <div class="field"><label>Xác nhận Mã Nhóm</label><input type="text" id="setupGroup" placeholder="VD: 1.01... (Ban chỉ huy: 1)"></div>
+        <div class="field"><label>Tạo mật khẩu mới (≥ 6 ký tự)</label><input type="password" id="setupPassword"></div>
+        <div class="field"><label>Nhập lại mật khẩu</label><input type="password" id="setupPassword2"></div>
+        <div class="row-flex">
+          <button class="btn btn-outline" onclick="resetLoginStep()">← Quay lại</button>
+          <button class="btn btn-green" style="flex:1" onclick="handleSetupPassword()">Kích hoạt & Vào App</button>
+        </div>
+      </div>
+
+      <div id="demoQuickBox" class="hidden" style="margin-top:16px; padding-top:12px; border-top:1px dashed var(--border);">
+        <p class="muted" style="font-size:12px; margin-bottom:8px;">⚡ <strong>Chạy thử nhanh 3 cấp quyền</strong> (dữ liệu thật 676 TV):</p>
+        <div class="row-flex">
+          <button class="btn btn-outline btn-sm" onclick="quickDemoLogin('0823')">👑 Cấp Lãnh đạo (0823)</button>
+          <button class="btn btn-outline btn-sm" onclick="quickDemoLogin('0299')">⭐ Nhóm trưởng 1.01 (0299)</button>
+          <button class="btn btn-outline btn-sm" onclick="quickDemoLogin('5973')">✈ Tiếp viên 1.01 (5973)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="appView" class="hidden">
+    <div class="container">
+
+      <!-- TAB 1: VIỆC CỦA TÔI (KHẢO SÁT & THÔNG BÁO) -->
+      <section id="tabTasks">
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">Tổng bài</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:var(--red)" id="stPending">0</div><div class="stat-lbl">Chưa làm</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:var(--green)" id="stDone">0</div><div class="stat-lbl">Đã xong</div></div>
+        </div>
+
+        <div class="pill-tabs">
+          <button class="pill-tab active" onclick="setTaskFilter('ALL', this)">Tất cả</button>
+          <button class="pill-tab" onclick="setTaskFilter('PENDING', this)">Chưa làm</button>
+          <button class="pill-tab" onclick="setTaskFilter('DONE', this)">Đã làm / Đã đọc</button>
+          <button class="pill-tab" onclick="setTaskFilter('THONG_BAO', this)">Thông báo (Drive)</button>
+          <button class="pill-tab" onclick="setTaskFilter('KHAO_SAT', this)">Khảo sát</button>
+        </div>
+
+        <div id="postsList"></div>
+      </section>
+
+      <!-- TAB 2: THEO DÕI & LỌC TIẾN ĐỘ (ADMIN: 15 NHÓM, LEADER: NHÓM MÌNH + NHẤN HỘ) -->
+      <section id="tabReport" class="hidden">
+        <div class="card">
+          <div class="card-title">📊 Theo dõi & Lọc Tiếp viên Đã làm / Chưa làm</div>
+          <div class="field">
+            <label>Chọn Thông báo hoặc Khảo sát</label>
+            <select id="reportPostSelect" onchange="loadReport()"></select>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div class="stat-num" id="rpTotal">0</div><div class="stat-lbl">Tổng quân số</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--green)" id="rpDone">0</div><div class="stat-lbl">Đã hoàn thành</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:var(--red)" id="rpPending">0</div><div class="stat-lbl">Chưa làm</div></div>
+          </div>
+
+          <div class="group-grid" id="reportGroupsGrid"></div>
+
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="pill-tabs" style="margin:0;">
+              <button class="pill-tab active" id="rpTabPending" onclick="switchReportSubtab('PENDING')">Chưa làm (<span id="cntPend">0</span>)</button>
+              <button class="pill-tab" id="rpTabDone" onclick="switchReportSubtab('DONE')">Đã làm (<span id="cntDone">0</span>)</button>
+            </div>
+            <div class="row-flex">
+              <button class="btn btn-gold btn-sm" onclick="copyPendingForZalo()">📋 Copy nhắc Zalo</button>
+              <button class="btn btn-outline btn-sm" onclick="exportReportCSV()">⬇ Xuất Excel</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <input type="text" id="reportSearch" placeholder="🔍 Tìm nhanh theo Mã TV hoặc Họ tên..." oninput="renderReportTable()">
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Mã TV</th><th>Họ và tên</th><th>Nhóm</th><th id="rpExtraCol">Thao tác</th></tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DUYỆT DRIVE & ĐĂNG BÀI (ADMIN: FULL + DUYỆT DRIVE | LEADER: TẠO KHẢO SÁT NHÓM MÌNH) -->
+      <section id="tabCreate" class="hidden">
+        <!-- Khối duyệt file từ Google Drive (chỉ ADMIN) -->
+        <div class="card hidden" id="driveApprovalCard">
+          <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+            <div class="card-title" style="margin:0;">📂 Thông báo từ Google Drive (Chờ duyệt)</div>
+            <button class="btn btn-outline btn-sm" id="btnSyncDrive" onclick="handleSyncDriveNow()">🔄 Quét Drive ngay</button>
+          </div>
+          <p class="muted" style="margin-bottom:10px;">Hệ thống tự quét thư mục Drive mỗi <strong>4 tiếng/lần</strong>, AI tự soạn sẵn 2 câu hỏi. Ban chỉ huy kiểm tra lại rồi bấm <strong>Duyệt & Phát hành</strong>.</p>
+          <div id="pendingApprovalList"></div>
+        </div>
+
+        <!-- Khối tạo bài mới -->
+        <div class="card">
+          <div class="card-title" id="createCardTitle">✍ Tạo Thông báo / Khảo sát mới</div>
+
+          <div class="field" id="wrapPostType">
+            <label>Loại bài đăng</label>
+            <select id="newType" onchange="toggleCreateFields()">
+              <option value="KHAO_SAT">📋 Khảo sát (Chưa làm / Đã làm + thời gian)</option>
+              <option value="THONG_BAO">🔴 Thông báo quan trọng (Đọc ≥ 45s + 2 câu hỏi)</option>
+            </select>
+          </div>
+
+          <div class="field" id="wrapScopeGroup">
+            <label>Áp dụng cho nhóm</label>
+            <select id="newScopeGroup">
+              <option value="ALL">Toàn Liên đội 1 (15 nhóm)</option>
+              <option value="1.01">Chỉ Nhóm 1.01</option><option value="1.02">Chỉ Nhóm 1.02</option>
+              <option value="1.03">Chỉ Nhóm 1.03</option><option value="1.04">Chỉ Nhóm 1.04</option>
+              <option value="1.05">Chỉ Nhóm 1.05</option><option value="1.06">Chỉ Nhóm 1.06</option>
+              <option value="1.07">Chỉ Nhóm 1.07</option><option value="1.08">Chỉ Nhóm 1.08</option>
+              <option value="1.09">Chỉ Nhóm 1.09</option><option value="1.10">Chỉ Nhóm 1.10</option>
+              <option value="1.11">Chỉ Nhóm 1.11</option><option value="1.12">Chỉ Nhóm 1.12</option>
+              <option value="1.13">Chỉ Nhóm 1.13</option><option value="1.14">Chỉ Nhóm 1.14</option>
+              <option value="1.15">Chỉ Nhóm 1.15</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Tiêu đề</label>
+            <input type="text" id="newTitle" placeholder="VD: Khảo sát lịch bay tháng 01 / Thông báo an toàn...">
+          </div>
+
+          <div class="row-flex">
+            <div class="field" style="flex:1; min-width:140px;">
+              <label>Hạn chót</label>
+              <input type="date" id="newDeadline">
+            </div>
+            <div class="field hidden" id="wrapMinRead" style="flex:1; min-width:140px;">
+              <label>Đọc tối thiểu (giây)</label>
+              <input type="number" id="newMinRead" value="45" min="45" max="600">
+            </div>
+          </div>
+
+          <div class="field hidden" id="wrapDriveUrl">
+            <label>Link file Word / PDF trên Google Drive (nếu có)</label>
+            <input type="url" id="newDriveUrl" placeholder="https://drive.google.com/file/d/.../view">
+          </div>
+
+          <div class="field">
+            <label>Mô tả / Nội dung</label>
+            <textarea id="newContent" placeholder="Nhập hướng dẫn khảo sát hoặc nội dung thông báo..."></textarea>
+          </div>
+
+          <div id="wrapQuestions" class="hidden">
+            <div class="row-flex" style="justify-content:space-between; margin-bottom:8px;">
+              <label style="font-weight:700; font-size:13.5px; color:var(--navy);">❓ 2 câu hỏi đọc hiểu (AI hoặc Manual)</label>
+              <button class="btn btn-gold btn-sm" id="btnGenAI" onclick="handleGenerateAI()">✨ AI tự tạo 2 câu (0đ)</button>
+            </div>
+            <div id="questionsContainer"></div>
+          </div>
+
+          <button class="btn btn-primary btn-block" onclick="handleCreatePost()">🚀 Đăng ngay</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: NHÓM & DANH BẠ (PHÂN QUYỀN 3 CẤP) -->
+      <section id="tabDirectory" class="hidden">
+        <div class="card">
+          <div class="card-title" id="dirMyGroupTitle">👥 Thành viên nhóm của tôi</div>
+          <div class="field"><input type="text" id="dirSearch" placeholder="🔍 Tìm thành viên trong nhóm..." oninput="renderDirectory()"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã TV</th><th>Họ và tên</th><th>Hạng</th><th>Chức vụ</th></tr></thead>
+              <tbody id="dirMyGroupBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" id="dirLeadersCard">
+          <div class="card-title">⭐ Danh sách Ban chỉ huy & 15 Nhóm trưởng</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nhóm</th><th>Mã TV</th><th>Họ và tên</th><th>Chức vụ</th></tr></thead>
+              <tbody id="dirLeadersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: TÀI KHOẢN -->
+      <section id="tabAccount" class="hidden">
+        <div class="card">
+          <div class="card-title">👤 Thông tin cá nhân</div>
+          <div id="profileInfo" style="font-size:14px; line-height:1.9;"></div>
+          <button class="btn btn-danger btn-sm" style="margin-top:12px;" onclick="handleLogout()">Đăng xuất</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔑 Đổi mật khẩu</div>
+          <div class="field"><label>Mật khẩu hiện tại</label><input type="password" id="oldPwd"></div>
+          <div class="field"><label>Mật khẩu mới (≥ 6 ký tự)</label><input type="password" id="newPwd"></div>
+          <button class="btn btn-primary btn-sm" onclick="handleChangePwd()">Cập nhật mật khẩu</button>
+        </div>
+
+        <div class="card hidden" id="adminResetCard">
+          <div class="card-title">🛠 Cấp Lãnh đạo: Reset mật khẩu Tiếp viên</div>
+          <div class="row-flex">
+            <input type="text" id="resetTargetCode" placeholder="Nhập Mã TV (VD: 5973)" style="flex:1">
+            <button class="btn btn-outline" onclick="handleAdminReset()">Reset mật khẩu</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="tabs-bar">
+      <button class="tab-btn active" id="navTasks" onclick="switchMainTab('Tasks')"><span class="ico">📋</span><span>Việc của tôi</span></button>
+      <button class="tab-btn hidden" id="navReport" onclick="switchMainTab('Report')"><span class="ico">📊</span><span>Tiến độ</span></button>
+      <button class="tab-btn hidden" id="navCreate" onclick="switchMainTab('Create')">
+        <span class="ico">✍</span><span id="navCreateLbl">Đăng bài</span>
+        <span id="pendingDot" class="nav-dot hidden">0</span>
+      </button>
+      <button class="tab-btn" id="navDirectory" onclick="switchMainTab('Directory')"><span class="ico">👥</span><span>Nhóm</span></button>
+      <button class="tab-btn" id="navAccount" onclick="switchMainTab('Account')"><span class="ico">👤</span><span>Tài khoản</span></button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL XEM BÀI & DUYỆT BÀI ================= -->
+  <div id="postModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span id="mBadge" class="badge badge-red">THÔNG BÁO</span>
+          <h3 id="mTitle" style="font-size:15px; color:var(--navy); margin-top:4px;"></h3>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+      <div class="modal-foot" id="mFoot"></div>
+    </div>
+  </div>
+
+<script>
+const IS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx2OUpDLzzShGpLYf_kLnw9cFHht42tgHIwyI6npxhJvt1cf1BRnDKE-MwX-F19nAU/exec';
+const USE_REMOTE_GAS = !IS_GAS && location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname);
+
+let STATE = {
+  token: localStorage.getItem('qltv_token') || '',
+  user: null,
+  posts: [],
+  pendingApproval: [],
+  directory: null,
+  taskFilter: 'ALL',
+  currentPost: null,
+  reportData: null,
+  reportSubtab: 'PENDING',
+  reportGroup: 'ALL',
+  readTimer: null,
+  readElapsed: 0,
+  quizQuestions: [],
+  editorQuestions: [
+    { q: '', options: ['', '', '', ''], answer: 0 },
+    { q: '', options: ['', '', '', ''], answer: 0 }
+  ],
+  approvingPost: null
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3600);
+}
+
+function callServer(fnName, ...args) {
+  if (IS_GAS) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(err => reject(new Error(err.message || String(err))))[fnName](...args);
+    });
+  }
+  if (USE_REMOTE_GAS) {
+    return fetch(GAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fnName, args: args })
+    }).then(r => r.json());
+  }
+  return DemoBackend.call(fnName, ...args);
+}
+
+// =========================================================================
+// DEMO BACKEND (CHẠY THỬ NGAY TRÊN MÁY VỚI ĐỦ 676 TIẾP VIÊN)
+// =========================================================================
+const DemoBackend = {
+  crew: [],
+  initPromise: null,
+  async ensureInit() {
+    if (this.initPromise) return this.initPromise;
+    this.initPromise = (async () => {
+      try {
+        const res = await fetch('../data/crew_676.json');
+        this.crew = await res.json();
+      } catch (e) {
+        this.crew = [
+          { code:'0823', name:'NGUYỄN TRUNG KIÊN 3', rank:'P', group:'1', roleTitle:'Liên đội trưởng', perm:'ADMIN' },
+          { code:'0299', name:'DƯƠNG KIM LAN 4', rank:'P', group:'1.01', roleTitle:'Nhóm trưởng', perm:'LEADER' },
+          { code:'5973', name:'TẠ THỊ PHƯƠNG ANH 314', rank:'X', group:'1.01', roleTitle:'', perm:'CREW' }
+        ];
+      }
+      if (!localStorage.getItem('demo_v2_posts')) {
+        localStorage.setItem('demo_v2_posts', JSON.stringify([
+          {
+            id: 'TB-DRIVE-NEW', type: 'THONG_BAO', status: 'CHO_DUYET', scopeGroup: 'ALL',
+            title: 'TB_01_2027_Quy_dinh_phuc_vu_khoang_thuong_gia.pdf',
+            content: 'File mới tự động đồng bộ từ Google Drive (4h/lần). AI đã soạn sẵn 2 câu hỏi, chờ Ban chỉ huy duyệt.',
+            driveFileId: 'demo', drivePreviewUrl: '', minReadSeconds: 45, deadline: '2027-01-08',
+            createdBy: 'Drive Auto-Sync', createdAt: '31/12/2026 14:00',
+            questions: [
+              { q: 'Tiêu chuẩn phục vụ nước chào mừng khoang Thương gia thực hiện trong bao lâu sau khi khách ổn định chỗ ngồi?', options: ['Trong vòng 5 phút', 'Sau khi máy bay cất cánh', 'Chỉ khi khách yêu cầu', 'Trước khi hạ cánh'], answer: 0 },
+              { q: 'Khi thiếu suất ăn đặt trước của khách hạng Thương gia, tiếp viên phải làm gì đầu tiên?', options: ['Xin lỗi chân thành và báo ngay Tiếp viên trưởng phối hợp xử lý', 'Tự ý đổi suất ăn không cần thông báo', 'Bỏ qua không phục vụ', 'Đợi cuối chuyến bay mới nói'], answer: 0 }
+            ]
+          },
+          {
+            id: 'TB-26123101', type: 'THONG_BAO', status: 'ACTIVE', scopeGroup: 'ALL',
+            title: 'Thông báo kiểm tra an toàn cửa thoát hiểm & áo phao tháng 01/2027',
+            content: 'Kính gửi toàn thể Tiếp viên Liên đội 1,\n\n1. Kiểm tra chéo (Cross-check) chốt trượt cửa thoát hiểm và xác nhận bằng khẩu lệnh rõ ràng với tiếp viên đối diện trước khi tàu bay lăn bánh.\n2. Rà soát đủ 100% áo phao; báo ngay Tiếp viên trưởng (Purser) nếu phát hiện niêm phong bị rách.\n3. Điện thoại cá nhân bắt buộc chuyển chế độ máy bay ngay khi đóng cửa tàu bay.\n4. Thời hạn hoàn thành trước 23:59 ngày 05/01/2027.',
+            driveFileId: '', drivePreviewUrl: '', minReadSeconds: 45, deadline: '2027-01-05',
+            createdBy: '0823 - NGUYỄN TRUNG KIÊN 3', createdAt: '31/12/2026 09:00',
+            questions: [
+              { q: 'Khi phát hiện niêm phong áo phao bị rách, tiếp viên phải báo ngay cho ai?', options: ['Tiếp viên trưởng (Purser)', 'Nhân viên mặt đất', 'Hành khách ngồi gần đó', 'Ghi sổ cuối tháng'], answer: 0 },
+              { q: 'Điện thoại cá nhân bắt buộc chuyển chế độ máy bay khi nào?', options: ['Khi đạt độ cao bay bằng', 'Ngay khi đóng cửa tàu bay', 'Sau khi phục vụ suất ăn', 'Chỉ khi bay quốc tế'], answer: 1 }
+            ]
+          },
+          {
+            id: 'KS-26123102', type: 'KHAO_SAT', status: 'ACTIVE', scopeGroup: 'ALL',
+            title: 'Khảo sát đăng ký nguyện vọng lịch bay Tết 2027',
+            content: 'Đề nghị toàn thể Tiếp viên hoàn thành khảo sát trên hệ thống công ty và bấm "Đã làm" tại đây để ghi nhận thời gian hoàn thành.',
+            driveFileId: '', drivePreviewUrl: '', minReadSeconds: 0, deadline: '2027-01-10',
+            createdBy: '0823 - NGUYỄN TRUNG KIÊN 3', createdAt: '31/12/2026 08:30',
+            questions: []
+          }
+        ]));
+      }
+      if (!localStorage.getItem('demo_v2_results')) {
+        const seeded = [];
+        this.crew.forEach((c, idx) => {
+          if (idx % 3 === 0) seeded.push({ postId:'TB-26123101', code:c.code, name:c.name, group:c.group, status:'DA_LAM', submittedAt:'31/12/2026 10:15', score:'ĐÃ ĐỌC (2/2)', note:'Tự hoàn thành' });
+          if (idx % 2 === 0) seeded.push({ postId:'KS-26123102', code:c.code, name:c.name, group:c.group, status:'DA_LAM', submittedAt:'31/12/2026 09:40', score:'ĐÃ LÀM', note:'Tự xác nhận' });
+        });
+        localStorage.setItem('demo_v2_results', JSON.stringify(seeded));
+      }
+    })();
+    return this.initPromise;
+  },
+  getPwds() { return JSON.parse(localStorage.getItem('demo_v2_pwds') || '{}'); },
+  savePwds(o) { localStorage.setItem('demo_v2_pwds', JSON.stringify(o)); },
+  getPosts() { return JSON.parse(localStorage.getItem('demo_v2_posts') || '[]'); },
+  savePosts(a) { localStorage.setItem('demo_v2_posts', JSON.stringify(a)); },
+  getResults() { return JSON.parse(localStorage.getItem('demo_v2_results') || '[]'); },
+  saveResults(a) { localStorage.setItem('demo_v2_results', JSON.stringify(a)); },
+  norm(v) { let s = String(v||'').trim(); return /^\d+$/.test(s) && s.length < 4 ? ('0000'+s).slice(-4) : s; },
+  nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  },
+  applies(post, user) {
+    if (user.perm === 'ADMIN' || post.scopeGroup === 'ALL') return true;
+    return post.scopeGroup.split(',').map(s=>s.trim()).includes(user.group);
+  },
+  async call(fn, ...args) {
+    await this.ensureInit();
+    const pwds = this.getPwds();
+    if (fn === 'apiCheckAccount') {
+      const code = this.norm(args[0]);
+      const u = this.crew.find(c => c.code === code);
+      if (!u) return { ok:false, message:'Mã tiếp viên không tồn tại.' };
+      return { ok:true, code:u.code, name:u.name, needsSetup:!pwds[code] };
+    }
+    if (fn === 'apiSetupPassword') {
+      const [cIn, grp, pwd] = args; const code = this.norm(cIn);
+      const u = this.crew.find(c => c.code === code);
+      if (!u) return { ok:false, message:'Mã TV không hợp lệ.' };
+      if (u.group !== String(grp).trim()) return { ok:false, message:'Mã nhóm không khớp (Nhóm đúng: '+u.group+').' };
+      if (String(pwd).length < 6) return { ok:false, message:'Mật khẩu tối thiểu 6 ký tự.' };
+      pwds[code] = pwd; this.savePwds(pwds);
+      return { ok:true, token:'DEMO_'+code, user:u };
+    }
+    if (fn === 'apiLogin') {
+      const code = this.norm(args[0]); const u = this.crew.find(c => c.code === code);
+      if (!u || pwds[code] !== args[1]) return { ok:false, message:'Sai Mã tiếp viên hoặc mật khẩu.' };
+      return { ok:true, token:'DEMO_'+code, user:u };
+    }
+    const token = args[0] || '';
+    const user = this.crew.find(c => c.code === token.replace('DEMO_', ''));
+    if (!user) throw new Error('Phiên đăng nhập hết hạn.');
+    if (fn === 'apiLogout') return { ok:true };
+    if (fn === 'apiChangePassword') {
+      if (pwds[user.code] !== args[1]) return { ok:false, message:'Mật khẩu hiện tại không đúng.' };
+      pwds[user.code] = args[2]; this.savePwds(pwds); return { ok:true, message:'Đổi mật khẩu thành công!' };
+    }
+    if (fn === 'apiAdminResetPassword') {
+      const tc = this.norm(args[1]); delete pwds[tc]; this.savePwds(pwds);
+      return { ok:true, message:'Đã reset mật khẩu cho Mã TV ' + tc };
+    }
+    if (fn === 'apiGetDashboard') {
+      const posts = this.getPosts(); const results = this.getResults();
+      const myMap = {}; results.filter(r => r.code === user.code).forEach(r => myMap[r.postId] = r);
+      const activePosts = posts.filter(p => p.status === 'ACTIVE' && this.applies(p, user))
+        .map(p => ({ ...p, questions: undefined, questionCount:(p.questions||[]).length, myResult: myMap[p.id] || null }));
+      const pendingApproval = user.perm === 'ADMIN' ? posts.filter(p => p.status === 'CHO_DUYET') : [];
+      return { ok:true, user, posts: activePosts, pendingApproval };
+    }
+    if (fn === 'apiAdminSyncDriveNow') {
+      return { ok:true, added:0, message:'(Chế độ chạy thử) Khi triển khai lên Google Sheet, nút này sẽ quét thư mục Drive thật ngay lập tức!' };
+    }
+    if (fn === 'apiApprovePost') {
+      const p = args[1]; const posts = this.getPosts();
+      const t = posts.find(x => x.id === p.id);
+      if (!t) return { ok:false, message:'Không tìm thấy bài.' };
+      Object.assign(t, { title:p.title, content:p.content, minReadSeconds:Math.max(45, Number(p.minReadSeconds||45)), deadline:p.deadline, scopeGroup:p.scopeGroup||'ALL', questions:p.questions.slice(0,2), status:'ACTIVE' });
+      this.savePosts(posts);
+      return { ok:true, message:'Đã duyệt và phát hành thông báo!' };
+    }
+    if (fn === 'apiCreatePost') {
+      const p = args[1]; const posts = this.getPosts();
+      const type = user.perm === 'LEADER' ? 'KHAO_SAT' : p.type;
+      const scopeGroup = user.perm === 'LEADER' ? user.group : (p.scopeGroup || 'ALL');
+      const id = (type==='KHAO_SAT'?'KS-':'TB-') + Date.now().toString().slice(-6);
+      posts.unshift({ ...p, id, type, scopeGroup, createdBy:user.code+' - '+user.name, createdAt:this.nowStr(), status:'ACTIVE' });
+      this.savePosts(posts);
+      return { ok:true, id, message:'Đã đăng thành công!' };
+    }
+    if (fn === 'apiCompleteSurvey') {
+      const postId = args[1]; const res = this.getResults();
+      const now = this.nowStr();
+      if (!res.some(r => r.postId === postId && r.code === user.code)) {
+        res.push({ postId, code:user.code, name:user.name, group:user.group, status:'DA_LAM', submittedAt:now, score:'ĐÃ LÀM', note:'Tự xác nhận' });
+        this.saveResults(res);
+      }
+      return { ok:true, submittedAt:now, message:'Đã hoàn thành lúc ' + now };
+    }
+    if (fn === 'apiMarkCompleteForMember') {
+      const [_, postId, targetCode] = args;
+      const m = this.crew.find(c => c.code === this.norm(targetCode));
+      if (!m) return { ok:false, message:'Không tìm thấy tiếp viên.' };
+      if (user.perm === 'LEADER' && m.group !== user.group) return { ok:false, message:'Chỉ được xác nhận hộ thành viên nhóm ' + user.group };
+      const res = this.getResults(); const now = this.nowStr();
+      if (!res.some(r => r.postId === postId && r.code === m.code)) {
+        res.push({ postId, code:m.code, name:m.name, group:m.group, status:'DA_LAM', submittedAt:now, score:'QL xác nhận', note:'Xác nhận bởi ' + user.code + ' - ' + user.name });
+        this.saveResults(res);
+      }
+      return { ok:true, submittedAt:now, message:'Đã xác nhận hoàn thành cho ' + m.code + ' lúc ' + now };
+    }
+    if (fn === 'apiStartReading') {
+      sessionStorage.setItem('READ_' + user.code + '_' + args[1], JSON.stringify({ openedAt: Date.now() }));
+      return { ok:true };
+    }
+    if (fn === 'apiGetReadingQuestions') {
+      const postId = args[1]; const post = this.getPosts().find(p => p.id === postId);
+      const st = JSON.parse(sessionStorage.getItem('READ_' + user.code + '_' + postId) || '{}');
+      const sec = Math.floor((Date.now() - (st.openedAt || Date.now())) / 1000);
+      if (sec < post.minReadSeconds - 2) return { ok:false, message:'Cần đọc đủ ' + post.minReadSeconds + ' giây!' };
+      return { ok:true, questions: post.questions.slice(0,2).map((q, idx) => ({ idx, q:q.q, options:q.options })) };
+    }
+    if (fn === 'apiSubmitReadingQuiz') {
+      const [_, postId, answers] = args; const post = this.getPosts().find(p => p.id === postId);
+      let correct = 0;
+      post.questions.slice(0,2).forEach((q, idx) => { if (Number(answers[String(idx)]) === Number(q.answer)) correct++; });
+      if (correct < 2) return { ok:false, passed:false, message:`Bạn đúng ${correct}/2 câu. Phải đúng 2/2 mới tính "Đã Đọc". Vui lòng làm lại!` };
+      const res = this.getResults(); const now = this.nowStr();
+      if (!res.some(r => r.postId === postId && r.code === user.code)) {
+        res.push({ postId, code:user.code, name:user.name, group:user.group, status:'DA_LAM', submittedAt:now, score:'ĐÃ ĐỌC (2/2)', note:'Tự hoàn thành' });
+        this.saveResults(res);
+      }
+      return { ok:true, passed:true, submittedAt:now, message:'Hoàn thành! Trạng thái: Đã Đọc (' + now + ').' };
+    }
+    if (fn === 'apiGenerateQuestionsAI') {
+      return {
+        ok: true,
+        questions: [
+          { q: 'Nội dung trọng tâm của thông báo yêu cầu tiếp viên tuân thủ điều gì?', options: ['Thực hiện đầy đủ quy định trong thông báo', 'Chỉ áp dụng cho nhóm trưởng', 'Không bắt buộc thực hiện', 'Đợi thông báo tiếp theo'], answer: 0 },
+          { q: 'Trạng thái "Đã Đọc" chỉ được ghi nhận khi tiếp viên hoàn thành bước nào?', options: ['Đọc tối thiểu 45 giây và trả lời đúng 2/2 câu hỏi', 'Chỉ cần mở thông báo', 'Thoát ra vào lại', 'Đọc 10 giây'], answer: 0 }
+        ]
+      };
+    }
+    if (fn === 'apiGetReport') {
+      const [_, postId, filterGroup] = args;
+      const post = this.getPosts().find(p => p.id === postId);
+      const postScope = post ? post.scopeGroup : 'ALL';
+      const eligible = this.crew.filter(c => postScope === 'ALL' ? true : postScope.split(',').map(s=>s.trim()).includes(c.group));
+      const results = this.getResults().filter(r => r.postId === postId);
+      const doneMap = {}; results.forEach(r => doneMap[r.code] = r);
+      const effGroup = user.perm === 'LEADER' ? user.group : (filterGroup || 'ALL');
+      const gStats = {};
+      eligible.forEach(c => {
+        if (user.perm === 'LEADER' && c.group !== user.group) return;
+        if (!gStats[c.group]) gStats[c.group] = { group:c.group, total:0, done:0 };
+        gStats[c.group].total++;
+        if (doneMap[c.code]) gStats[c.group].done++;
+      });
+      const groupsSummary = Object.keys(gStats).sort().map(g => ({ ...gStats[g], pending:gStats[g].total-gStats[g].done, pct:Math.round(gStats[g].done/gStats[g].total*100) }));
+      const scoped = eligible.filter(c => effGroup === 'ALL' ? true : c.group === effGroup);
+      const doneList = [], pendingList = [];
+      scoped.forEach(c => {
+        if (doneMap[c.code]) doneList.push({ ...c, submittedAt:doneMap[c.code].submittedAt, score:doneMap[c.code].score, note:doneMap[c.code].note });
+        else pendingList.push(c);
+      });
+      return { ok:true, canMarkForMember:true, scopeGroup:effGroup, total:scoped.length, doneCount:doneList.length, pendingCount:pendingList.length, groupsSummary, doneList, pendingList };
+    }
+    if (fn === 'apiGetDirectory') {
+      const myGroupMembers = this.crew.filter(c => c.group === user.group);
+      const otherLeaders = (user.perm === 'LEADER' || user.perm === 'ADMIN')
+        ? this.crew.filter(c => c.perm === 'LEADER' || c.perm === 'ADMIN').sort((a,b) => a.group.localeCompare(b.group))
+        : [];
+      return { ok:true, myGroup:user.group, myGroupMembers, otherLeaders };
+    }
+  }
+};
+
+// =========================================================================
+// AUTH FLOW
+// =========================================================================
+let pendingCode = '';
+async function handleCheckCode() {
+  const code = document.getElementById('loginCode').value.trim();
+  if (!code) return showToast('Vui lòng nhập Mã Tiếp Viên');
+  const res = await callServer('apiCheckAccount', code);
+  if (!res.ok) return showToast(res.message);
+  pendingCode = res.code;
+  document.getElementById('stepCode').classList.add('hidden');
+  if (res.needsSetup) {
+    document.getElementById('foundNameSetup').textContent = res.code + ' - ' + res.name;
+    document.getElementById('stepSetup').classList.remove('hidden');
+  } else {
+    document.getElementById('foundNameLogin').textContent = res.code + ' - ' + res.name;
+    document.getElementById('stepLogin').classList.remove('hidden');
+  }
+}
+function resetLoginStep() {
+  document.getElementById('stepCode').classList.remove('hidden');
+  document.getElementById('stepLogin').classList.add('hidden');
+  document.getElementById('stepSetup').classList.add('hidden');
+}
+async function handleSetupPassword() {
+  const p1 = document.getElementById('setupPassword').value;
+  if (p1 !== document.getElementById('setupPassword2').value) return showToast('Mật khẩu nhập lại không khớp!');
+  const res = await callServer('apiSetupPassword', pendingCode, document.getElementById('setupGroup').value.trim(), p1);
+  if (!res.ok) return showToast(res.message);
+  onAuthSuccess(res);
+}
+async function handleLogin() {
+  const res = await callServer('apiLogin', pendingCode, document.getElementById('loginPassword').value);
+  if (!res.ok) return showToast(res.message);
+  onAuthSuccess(res);
+}
+async function quickDemoLogin(code) {
+  await DemoBackend.ensureInit();
+  const u = DemoBackend.crew.find(c => c.code === code);
+  const pwds = DemoBackend.getPwds(); if (!pwds[code]) { pwds[code] = '123456'; DemoBackend.savePwds(pwds); }
+  onAuthSuccess({ ok:true, token:'DEMO_' + code, user:u });
+}
+function onAuthSuccess(res) {
+  STATE.token = res.token; STATE.user = res.user;
+  localStorage.setItem('qltv_token', res.token);
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  loadDashboard();
+}
+async function handleLogout() {
+  try { await callServer('apiLogout', STATE.token); } catch(e) {}
+  STATE.token = ''; STATE.user = null; localStorage.removeItem('qltv_token');
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  resetLoginStep();
+}
+
+// =========================================================================
+// DASHBOARD & PHÂN QUYỀN 3 CẤP
+// =========================================================================
+async function loadDashboard() {
+  try {
+    const res = await callServer('apiGetDashboard', STATE.token);
+    if (!res.ok) return handleLogout();
+    STATE.user = res.user;
+    STATE.posts = res.posts;
+    STATE.pendingApproval = res.pendingApproval || [];
+
+    const isAdmin = res.user.perm === 'ADMIN';
+    const isLeader = res.user.perm === 'LEADER';
+    const roleLabel = isAdmin ? 'Cấp Lãnh đạo' : (isLeader ? 'Quản lý nhóm ' + res.user.group : 'Tiếp viên nhóm ' + res.user.group);
+
+    document.getElementById('topUserSub').textContent = `${res.user.code} • ${res.user.name} (${roleLabel})`;
+
+    // Ẩn/hiện tab theo 3 cấp quyền
+    document.getElementById('navReport').classList.toggle('hidden', !(isAdmin || isLeader));
+    document.getElementById('navCreate').classList.toggle('hidden', !(isAdmin || isLeader));
+    document.getElementById('navCreateLbl').textContent = isAdmin ? 'Duyệt/Đăng' : 'Tạo KS';
+    document.getElementById('adminResetCard').classList.toggle('hidden', !isAdmin);
+    document.getElementById('driveApprovalCard').classList.toggle('hidden', !isAdmin);
+
+    // Chấm đỏ số thông báo Drive chờ duyệt
+    const dot = document.getElementById('pendingDot');
+    if (isAdmin && STATE.pendingApproval.length > 0) {
+      dot.textContent = STATE.pendingApproval.length;
+      dot.classList.remove('hidden');
+    } else {
+      dot.classList.add('hidden');
+    }
+
+    // Form tạo bài cho Nhóm trưởng (chỉ được tạo Khảo sát cho nhóm mình)
+    document.getElementById('wrapPostType').classList.toggle('hidden', !isAdmin);
+    document.getElementById('wrapScopeGroup').classList.toggle('hidden', !isAdmin);
+    document.getElementById('createCardTitle').textContent = isAdmin
+      ? '✍ Tạo Thông báo / Khảo sát mới'
+      : `✍ Tạo Khảo sát riêng cho Nhóm ${res.user.group}`;
+    if (isLeader) {
+      document.getElementById('newType').value = 'KHAO_SAT';
+      toggleCreateFields();
+    }
+
+    document.getElementById('profileInfo').innerHTML = `
+      <div><strong>Mã Tiếp Viên:</strong> ${res.user.code}</div>
+      <div><strong>Họ và tên:</strong> ${res.user.name}</div>
+      <div><strong>Nhóm:</strong> ${res.user.group} • <strong>Hạng:</strong> ${res.user.rank}</div>
+      <div><strong>Chức vụ:</strong> ${res.user.roleTitle || 'Tiếp viên'} (<span class="badge badge-navy">${roleLabel}</span>)</div>
+    `;
+
+    const done = res.posts.filter(p => p.myResult).length;
+    document.getElementById('stTotal').textContent = res.posts.length;
+    document.getElementById('stDone').textContent = done;
+    document.getElementById('stPending').textContent = res.posts.length - done;
+
+    renderPostsList();
+    renderPendingApprovals();
+    populateReportSelect();
+  } catch (e) {
+    showToast(e.message);
+    handleLogout();
+  }
+}
+
+function setTaskFilter(f, btn) {
+  STATE.taskFilter = f;
+  document.querySelectorAll('#tabTasks .pill-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPostsList();
+}
+
+function renderPostsList() {
+  const box = document.getElementById('postsList');
+  let list = STATE.posts;
+  if (STATE.taskFilter === 'PENDING') list = list.filter(p => !p.myResult);
+  if (STATE.taskFilter === 'DONE') list = list.filter(p => p.myResult);
+  if (STATE.taskFilter === 'THONG_BAO' || STATE.taskFilter === 'KHAO_SAT') list = list.filter(p => p.type === STATE.taskFilter);
+
+  if (!list.length) {
+    box.innerHTML = '<div class="card muted" style="text-align:center;">Không có bài nào trong mục này.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(p => {
+    const isTB = p.type === 'THONG_BAO';
+    const done = !!p.myResult;
+    const statusText = done
+      ? (isTB ? `✓ Đã Đọc • ${p.myResult.submittedAt}` : `✓ Đã Làm • ${p.myResult.submittedAt}`)
+      : '⏳ Chưa làm';
+    return `
+      <div class="post-item" onclick="openPost('${p.id}')">
+        <div class="post-head">
+          <div class="row-flex">
+            <span class="badge ${isTB ? 'badge-red' : 'badge-blue'}">${isTB ? '🔴 THÔNG BÁO' : '📋 KHẢO SÁT'}</span>
+            ${p.scopeGroup !== 'ALL' ? `<span class="badge badge-navy">Nhóm ${p.scopeGroup}</span>` : ''}
+          </div>
+          <span class="badge ${done ? 'badge-green' : 'badge-amber'}">${statusText}</span>
+        </div>
+        <div class="post-title">${escapeHtml(p.title)}</div>
+        <div class="post-meta">
+          ${p.deadline ? `<span>📅 Hạn: <strong>${p.deadline}</strong></span>` : ''}
+          ${isTB ? `<span>⏱ Đọc ≥ ${p.minReadSeconds}s + 2 câu hỏi</span>` : '<span>✅ Bấm "Đã làm" để ghi nhận thời gian</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// =========================================================================
+// MỞ BÀI KHẢO SÁT / THÔNG BÁO (NHÚNG FILE DRIVE + 45s + 2 CÂU HỎI)
+// =========================================================================
+async function openPost(postId) {
+  const post = STATE.posts.find(p => p.id === postId);
+  if (!post) return;
+  STATE.currentPost = post;
+  stopReadTimer();
+
+  const isTB = post.type === 'THONG_BAO';
+  document.getElementById('mBadge').className = 'badge ' + (isTB ? 'badge-red' : 'badge-blue');
+  document.getElementById('mBadge').textContent = isTB ? '🔴 THÔNG BÁO QUAN TRỌNG' : '📋 KHẢO SÁT';
+  document.getElementById('mTitle').textContent = post.title;
+
+  const body = document.getElementById('mBody');
+  const foot = document.getElementById('mFoot');
+
+  if (!isTB) {
+    body.innerHTML = `
+      <div class="muted" style="margin-bottom:10px;">Người tạo: ${escapeHtml(post.createdBy)} • Hạn: <strong>${post.deadline || 'Không'}</strong></div>
+      <div style="white-space:pre-wrap; font-size:14.5px; margin-bottom:12px;">${escapeHtml(post.content)}</div>
+    `;
+    foot.innerHTML = post.myResult
+      ? `<div class="badge badge-green" style="font-size:13px; padding:6px 12px;">✓ Đã làm lúc: ${post.myResult.submittedAt}</div>`
+      : `<button class="btn btn-green btn-block" onclick="completeSurvey('${post.id}')">✓ Đánh dấu Đã làm</button>`;
+  } else {
+    const wm = `${STATE.user.code} • ${STATE.user.name} • ${new Date().toLocaleDateString('vi-VN')}`;
+    const docHtml = post.drivePreviewUrl
+      ? `<div class="doc-viewer-wrap">
+           <div class="watermark-overlay"><div class="watermark-text">${escapeHtml(wm)}</div></div>
+           <iframe class="doc-iframe" src="${escapeAttr(post.drivePreviewUrl)}" allow="autoplay"></iframe>
+         </div>
+         <div style="text-align:right; margin-top:6px;">
+           <a href="${escapeAttr(post.drivePreviewUrl)}" target="_blank" style="font-size:12px; color:var(--blue);">↗ Mở file toàn màn hình nếu khó nhìn</a>
+         </div>`
+      : `<div class="doc-viewer-wrap">
+           <div class="watermark-overlay"><div class="watermark-text">${escapeHtml(wm)}</div></div>
+           <div class="doc-text-box">${escapeHtml(post.content)}</div>
+         </div>`;
+
+    if (post.myResult) {
+      body.innerHTML = `
+        <div class="badge badge-green" style="margin-bottom:10px; font-size:12.5px;">✓ Đã Đọc lúc: ${post.myResult.submittedAt} (${post.myResult.score})</div>
+        ${docHtml}
+      `;
+      foot.innerHTML = `<button class="btn btn-outline btn-block" onclick="closeModal()">Đóng</button>`;
+    } else {
+      STATE.readElapsed = 0;
+      body.innerHTML = `
+        <div id="readTimerBar" class="reading-timer">
+          <span id="readTimerText">⏱ Bắt buộc đọc tối thiểu: còn ${post.minReadSeconds} giây</span>
+          <span style="font-size:11.5px;">(Rời màn hình sẽ tạm dừng)</span>
+        </div>
+        ${docHtml}
+        <div id="quizArea" class="hidden" style="margin-top:14px;"></div>
+      `;
+      foot.innerHTML = `<button id="btnStartQuiz" class="btn btn-primary btn-block" disabled onclick="startReadingQuiz()">⏳ Đang đếm thời gian đọc (${post.minReadSeconds}s)...</button>`;
+      await callServer('apiStartReading', STATE.token, post.id);
+      startReadTimer(post.minReadSeconds);
+    }
+  }
+  document.getElementById('postModal').classList.add('open');
+}
+
+function startReadTimer(targetSec) {
+  stopReadTimer();
+  STATE.readTimer = setInterval(() => {
+    if (document.hidden) {
+      const t = document.getElementById('readTimerText');
+      if (t) t.textContent = '⏸ Tạm dừng vì bạn rời màn hình...';
+      return;
+    }
+    STATE.readElapsed++;
+    const remain = Math.max(0, targetSec - STATE.readElapsed);
+    const bar = document.getElementById('readTimerBar');
+    const txt = document.getElementById('readTimerText');
+    const btn = document.getElementById('btnStartQuiz');
+    if (remain > 0) {
+      if (txt) txt.textContent = `⏱ Bắt buộc đọc tối thiểu: còn ${remain} giây`;
+      if (btn) btn.textContent = `⏳ Đang đếm thời gian đọc (còn ${remain}s)...`;
+    } else {
+      if (txt) txt.textContent = '✓ Đã đủ 45 giây đọc quy định!';
+      if (bar) bar.classList.add('ready');
+      if (btn) { btn.disabled = false; btn.textContent = '📝 Trả lời 2 câu hỏi đọc hiểu →'; }
+      stopReadTimer();
+    }
+  }, 1000);
+}
+
+function stopReadTimer() {
+  if (STATE.readTimer) { clearInterval(STATE.readTimer); STATE.readTimer = null; }
+}
+
+async function startReadingQuiz() {
+  const res = await callServer('apiGetReadingQuestions', STATE.token, STATE.currentPost.id);
+  if (!res.ok) return showToast(res.message);
+  STATE.quizQuestions = res.questions;
+  const area = document.getElementById('quizArea');
+  area.classList.remove('hidden');
+  area.innerHTML = `<div class="card-title" style="font-size:14.5px;">❓ Trả lời đúng 2/2 câu để xác nhận "Đã Đọc":</div>` +
+    res.questions.map((q, i) => `
+      <div class="quiz-card">
+        <div style="font-weight:700; font-size:13.5px;">Câu ${i+1}: ${escapeHtml(q.q)}</div>
+        ${q.options.map((opt, oi) => `
+          <label class="quiz-opt">
+            <input type="radio" name="q_${q.idx}" value="${oi}">
+            <span>${escapeHtml(opt)}</span>
+          </label>
+        `).join('')}
+      </div>
+    `).join('');
+  document.getElementById('mFoot').innerHTML = `<button class="btn btn-green btn-block" onclick="submitReadingQuiz()">✓ Nộp bài xác nhận Đã Đọc</button>`;
+  area.scrollIntoView({ behavior: 'smooth' });
+}
+
+async function submitReadingQuiz() {
+  const answers = {};
+  for (const q of STATE.quizQuestions) {
+    const checked = document.querySelector(`input[name="q_${q.idx}"]:checked`);
+    if (!checked) return showToast('Vui lòng chọn đáp án cho cả 2 câu hỏi!');
+    answers[String(q.idx)] = Number(checked.value);
+  }
+  const res = await callServer('apiSubmitReadingQuiz', STATE.token, STATE.currentPost.id, answers);
+  showToast(res.message);
+  if (res.ok && res.passed) {
+    closeModal();
+    loadDashboard();
+  }
+}
+
+async function completeSurvey(postId) {
+  const res = await callServer('apiCompleteSurvey', STATE.token, postId);
+  showToast(res.message);
+  if (res.ok) { closeModal(); loadDashboard(); }
+}
+
+function closeModal() {
+  stopReadTimer();
+  document.getElementById('postModal').classList.remove('open');
+}
+
+// =========================================================================
+// DUYỆT THÔNG BÁO TỪ GOOGLE DRIVE (CHỈ ADMIN)
+// =========================================================================
+function renderPendingApprovals() {
+  const box = document.getElementById('pendingApprovalList');
+  if (!STATE.pendingApproval.length) {
+    box.innerHTML = '<div class="muted">Hiện không có file thông báo mới nào đang chờ duyệt.</div>';
+    return;
+  }
+  box.innerHTML = STATE.pendingApproval.map(p => `
+    <div class="pending-box">
+      <div class="row-flex" style="justify-content:space-between;">
+        <span class="badge badge-amber">⏳ CHỜ DUYỆT TỪ DRIVE</span>
+        <span class="muted" style="font-size:11.5px;">${p.createdAt}</span>
+      </div>
+      <div style="font-weight:700; margin:6px 0; color:var(--navy);">${escapeHtml(p.title)}</div>
+      <div class="muted" style="font-size:12px; margin-bottom:8px;">${escapeHtml(p.content)}</div>
+      <button class="btn btn-primary btn-sm" onclick="openApproveModal('${p.id}')">👁 Xem & Duyệt 2 câu hỏi</button>
+    </div>
+  `).join('');
+}
+
+async function handleSyncDriveNow() {
+  const btn = document.getElementById('btnSyncDrive');
+  btn.disabled = true; btn.textContent = 'Đang quét Drive...';
+  try {
+    const res = await callServer('apiAdminSyncDriveNow', STATE.token);
+    showToast(res.message);
+    if (res.ok) loadDashboard();
+  } finally {
+    btn.disabled = false; btn.textContent = '🔄 Quét Drive ngay';
+  }
+}
+
+function openApproveModal(postId) {
+  const p = STATE.pendingApproval.find(x => x.id === postId);
+  if (!p) return;
+  const qs = (p.questions && p.questions.length >= 2) ? JSON.parse(JSON.stringify(p.questions.slice(0,2))) : [
+    { q: '', options: ['', '', '', ''], answer: 0 },
+    { q: '', options: ['', '', '', ''], answer: 0 }
+  ];
+  STATE.approvingPost = { ...p, questions: qs };
+
+  document.getElementById('mBadge').className = 'badge badge-amber';
+  document.getElementById('mBadge').textContent = 'DUYỆT THÔNG BÁO TỪ DRIVE';
+  document.getElementById('mTitle').textContent = p.title;
+
+  document.getElementById('mBody').innerHTML = `
+    <div class="row-flex" style="margin-bottom:10px; justify-content:space-between;">
+      ${p.drivePreviewUrl ? `<a href="${escapeAttr(p.drivePreviewUrl)}" target="_blank" class="btn btn-outline btn-sm">📄 Xem file PDF/Word gốc</a>` : '<span></span>'}
+      ${p.driveFileId ? `<button id="btnRegenDriveAI" class="btn btn-gold btn-sm" onclick="handleRegenDriveAI('${p.id}')">✨ AI đọc file tạo 2 câu hỏi</button>` : ''}
+    </div>
+    <div class="field"><label>Tiêu đề hiển thị</label><input type="text" id="apTitle" value="${escapeAttr(p.title)}"></div>
+    <div class="row-flex">
+      <div class="field" style="flex:1"><label>Hạn chót</label><input type="date" id="apDeadline" value="${escapeAttr(p.deadline)}"></div>
+      <div class="field" style="flex:1"><label>Phạm vi (ALL hoặc 1.01,1.02)</label><input type="text" id="apScope" value="${escapeAttr(p.scopeGroup || 'ALL')}"></div>
+    </div>
+    <div style="font-weight:700; font-size:13.5px; margin:8px 0; color:var(--navy);">❓ Kiểm tra / Sửa lại 2 câu hỏi đọc hiểu (AI hoặc nhập tay):</div>
+    <div id="apQuestionsBox"></div>
+  `;
+  renderApproveQuestions();
+  document.getElementById('mFoot').innerHTML = `<button class="btn btn-green btn-block" onclick="submitApprovePost()">✅ Duyệt & Phát hành cho Tiếp viên</button>`;
+  document.getElementById('postModal').classList.add('open');
+}
+
+async function handleRegenDriveAI(postId) {
+  const btn = document.getElementById('btnRegenDriveAI');
+  if (btn) { btn.disabled = true; btn.textContent = '✨ AI đang đọc file PDF...'; }
+  try {
+    const res = await callServer('apiRegenerateQuestionsFromDrive', STATE.token, postId);
+    if (!res.ok) return showToast(res.message);
+    STATE.approvingPost.questions = res.questions.slice(0, 2);
+    renderApproveQuestions();
+    showToast(res.message || 'AI đã tạo xong 2 câu hỏi!');
+  } catch (e) {
+    showToast(e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI đọc file tạo 2 câu hỏi'; }
+  }
+}
+
+function renderApproveQuestions() {
+  const qs = STATE.approvingPost.questions;
+  document.getElementById('apQuestionsBox').innerHTML = qs.map((q, idx) => `
+    <div class="q-editor">
+      <strong>Câu hỏi ${idx+1}</strong>
+      <input type="text" value="${escapeAttr(q.q)}" placeholder="Nội dung câu hỏi..." onchange="STATE.approvingPost.questions[${idx}].q=this.value" style="margin:6px 0;">
+      ${[0,1,2,3].map(oi => `
+        <div class="row-flex" style="margin-bottom:4px;">
+          <input type="radio" name="ap_ans_${idx}" ${Number(q.answer)===oi?'checked':''} onchange="STATE.approvingPost.questions[${idx}].answer=${oi}">
+          <input type="text" value="${escapeAttr(q.options[oi]||'')}" placeholder="Đáp án ${['A','B','C','D'][oi]}" onchange="STATE.approvingPost.questions[${idx}].options[${oi}]=this.value" style="flex:1; padding:6px 9px;">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+async function submitApprovePost() {
+  const payload = {
+    id: STATE.approvingPost.id,
+    title: document.getElementById('apTitle').value.trim(),
+    content: STATE.approvingPost.content,
+    deadline: document.getElementById('apDeadline').value,
+    scopeGroup: document.getElementById('apScope').value.trim() || 'ALL',
+    minReadSeconds: 45,
+    questions: STATE.approvingPost.questions
+  };
+  const res = await callServer('apiApprovePost', STATE.token, payload);
+  showToast(res.message);
+  if (res.ok) { closeModal(); loadDashboard(); }
+}
+
+// =========================================================================
+// BÁO CÁO TIẾN ĐỘ, LỌC & XÁC NHẬN HỘ CỦA NHÓM TRƯỞNG
+// =========================================================================
+function populateReportSelect() {
+  const sel = document.getElementById('reportPostSelect');
+  sel.innerHTML = STATE.posts.map(p => `<option value="${p.id}">[${p.type==='THONG_BAO'?'TB':'KS'}] ${escapeHtml(p.title)}</option>`).join('');
+}
+
+async function loadReport(groupCode) {
+  const postId = document.getElementById('reportPostSelect').value;
+  if (!postId) return;
+  if (groupCode !== undefined) STATE.reportGroup = groupCode;
+  const res = await callServer('apiGetReport', STATE.token, postId, STATE.reportGroup);
+  if (!res.ok) return showToast(res.message);
+  STATE.reportData = res;
+
+  document.getElementById('rpTotal').textContent = res.total;
+  document.getElementById('rpDone').textContent = res.doneCount;
+  document.getElementById('rpPending').textContent = res.pendingCount;
+  document.getElementById('cntPend').textContent = res.pendingCount;
+  document.getElementById('cntDone').textContent = res.doneCount;
+
+  const grid = document.getElementById('reportGroupsGrid');
+  let html = '';
+  if (STATE.user.perm === 'ADMIN') {
+    html += `<div class="group-chip ${res.scopeGroup==='ALL'?'active':''}" onclick="loadReport('ALL')">
+      <div style="font-weight:700; font-size:13px;">Toàn Đội 1</div>
+      <div class="muted" style="font-size:11.5px;">Xem tất cả</div>
+    </div>`;
+  }
+  html += res.groupsSummary.map(g => `
+    <div class="group-chip ${res.scopeGroup===g.group?'active':''}" onclick="loadReport('${g.group}')">
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+        <span>Nhóm ${g.group}</span><span>${g.pct}%</span>
+      </div>
+      <div class="muted" style="font-size:11.5px;">${g.done}/${g.total} xong</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${g.pct}%"></div></div>
+    </div>
+  `).join('');
+  grid.innerHTML = html;
+  renderReportTable();
+}
+
+function switchReportSubtab(tab) {
+  STATE.reportSubtab = tab;
+  document.getElementById('rpTabPending').classList.toggle('active', tab === 'PENDING');
+  document.getElementById('rpTabDone').classList.toggle('active', tab === 'DONE');
+  renderReportTable();
+}
+
+function renderReportTable() {
+  if (!STATE.reportData) return;
+  const isDone = STATE.reportSubtab === 'DONE';
+  const q = (document.getElementById('reportSearch').value || '').trim().toLowerCase();
+  document.getElementById('rpExtraCol').textContent = isDone ? 'Thời gian hoàn thành' : 'Xác nhận hộ';
+
+  let rows = isDone ? STATE.reportData.doneList : STATE.reportData.pendingList;
+  if (q) rows = rows.filter(r => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q));
+
+  const tbody = document.getElementById('reportTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="muted" style="text-align:center;">${isDone ? 'Chưa có ai hoàn thành.' : '🎉 Không còn ai chưa làm!'}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.code}</strong></td>
+      <td>${escapeHtml(r.name)}</td>
+      <td>${r.group}</td>
+      <td>${isDone
+        ? `<div style="font-weight:600; color:var(--green);">${r.submittedAt}</div><div class="muted" style="font-size:11px;">${escapeHtml(r.note || r.score)}</div>`
+        : `<button class="btn btn-outline btn-sm" onclick="markMemberDone('${r.code}', '${escapeAttr(r.name)}')">✓ Hoàn thành hộ</button>`
+      }</td>
+    </tr>
+  `).join('');
+}
+
+async function markMemberDone(code, name) {
+  if (!confirm(`Xác nhận hoàn thành hộ cho tiếp viên ${code} - ${name}?`)) return;
+  const postId = document.getElementById('reportPostSelect').value;
+  const res = await callServer('apiMarkCompleteForMember', STATE.token, postId, code);
+  showToast(res.message);
+  if (res.ok) loadReport();
+}
+
+function copyPendingForZalo() {
+  if (!STATE.reportData) return;
+  const post = STATE.posts.find(p => p.id === document.getElementById('reportPostSelect').value);
+  const list = STATE.reportData.pendingList;
+  if (!list.length) return showToast('Đã hoàn thành 100%!');
+  const header = `📢 NHẮC VIỆC - ${STATE.reportData.scopeGroup === 'ALL' ? 'TOÀN LIÊN ĐỘI 1' : 'NHÓM ' + STATE.reportData.scopeGroup}\n` +
+    `Bài: ${post ? post.title : ''}\n` + (post && post.deadline ? `Hạn chót: ${post.deadline}\n` : '') +
+    `Chưa hoàn thành (${list.length} TV):\n`;
+  navigator.clipboard.writeText(header + list.map((r,i)=>`${i+1}. ${r.code} - ${r.name}`).join('\n'))
+    .then(() => showToast('Đã copy danh sách chưa làm để dán vào Zalo!'));
+}
+
+function exportReportCSV() {
+  if (!STATE.reportData) return;
+  const rows = [['TrangThai','MaTV','HoTen','Nhom','ThoiGianHoanThanh','GhiChu']];
+  STATE.reportData.doneList.forEach(r => rows.push(['DA_LAM', r.code, r.name, r.group, r.submittedAt, r.note || r.score]));
+  STATE.reportData.pendingList.forEach(r => rows.push(['CHUA_LAM', r.code, r.name, r.group, '', '']));
+  const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `BaoCao_${STATE.reportData.scopeGroup}_${Date.now()}.csv`;
+  a.click();
+}
+
+// =========================================================================
+// TẠO BÀI ĐĂNG MỚI & DANH BẠ NHÓM
+// =========================================================================
+function toggleCreateFields() {
+  const isTB = document.getElementById('newType').value === 'THONG_BAO';
+  document.getElementById('wrapMinRead').classList.toggle('hidden', !isTB);
+  document.getElementById('wrapDriveUrl').classList.toggle('hidden', !isTB);
+  document.getElementById('wrapQuestions').classList.toggle('hidden', !isTB);
+}
+
+function renderQuestionEditors() {
+  document.getElementById('questionsContainer').innerHTML = STATE.editorQuestions.map((q, idx) => `
+    <div class="q-editor">
+      <strong>Câu hỏi ${idx+1}</strong>
+      <input type="text" value="${escapeAttr(q.q)}" placeholder="Nội dung câu hỏi..." onchange="STATE.editorQuestions[${idx}].q=this.value" style="margin:6px 0;">
+      ${[0,1,2,3].map(oi => `
+        <div class="row-flex" style="margin-bottom:4px;">
+          <input type="radio" name="ans_${idx}" ${q.answer===oi?'checked':''} onchange="STATE.editorQuestions[${idx}].answer=${oi}">
+          <input type="text" value="${escapeAttr(q.options[oi]||'')}" placeholder="Phương án ${['A','B','C','D'][oi]}" onchange="STATE.editorQuestions[${idx}].options[${oi}]=this.value" style="flex:1; padding:6px 9px;">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+async function handleGenerateAI() {
+  const content = document.getElementById('newContent').value.trim();
+  if (!content) return showToast('Vui lòng nhập nội dung thông báo trước!');
+  const btn = document.getElementById('btnGenAI');
+  btn.disabled = true; btn.textContent = '✨ AI đang tạo 2 câu...';
+  try {
+    const res = await callServer('apiGenerateQuestionsAI', STATE.token, document.getElementById('newTitle').value.trim(), content);
+    if (!res.ok) return showToast(res.message);
+    STATE.editorQuestions = res.questions.slice(0, 2);
+    renderQuestionEditors();
+    showToast('AI đã tạo xong 2 câu hỏi!');
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ AI tự tạo 2 câu (0đ)';
+  }
+}
+
+async function handleCreatePost() {
+  const type = STATE.user.perm === 'LEADER' ? 'KHAO_SAT' : document.getElementById('newType').value;
+  const payload = {
+    type,
+    scopeGroup: STATE.user.perm === 'LEADER' ? STATE.user.group : document.getElementById('newScopeGroup').value,
+    title: document.getElementById('newTitle').value.trim(),
+    deadline: document.getElementById('newDeadline').value,
+    minReadSeconds: Number(document.getElementById('newMinRead').value || 45),
+    drivePreviewUrl: document.getElementById('newDriveUrl').value.trim(),
+    content: document.getElementById('newContent').value.trim(),
+    questions: type === 'THONG_BAO' ? STATE.editorQuestions : []
+  };
+  const res = await callServer('apiCreatePost', STATE.token, payload);
+  showToast(res.message);
+  if (res.ok) {
+    document.getElementById('newTitle').value = '';
+    document.getElementById('newContent').value = '';
+    document.getElementById('newDriveUrl').value = '';
+    STATE.editorQuestions = [{ q:'', options:['','','',''], answer:0 }, { q:'', options:['','','',''], answer:0 }];
+    renderQuestionEditors();
+    await loadDashboard();
+    switchMainTab('Tasks');
+  }
+}
+
+async function loadDirectory() {
+  const res = await callServer('apiGetDirectory', STATE.token);
+  if (!res.ok) return;
+  STATE.directory = res;
+  document.getElementById('dirMyGroupTitle').textContent = `👥 Thành viên Nhóm ${res.myGroup} (${res.myGroupMembers.length} người)`;
+  document.getElementById('dirLeadersCard').classList.toggle('hidden', !res.otherLeaders.length);
+  renderDirectory();
+}
+
+function renderDirectory() {
+  if (!STATE.directory) return;
+  const q = (document.getElementById('dirSearch').value || '').trim().toLowerCase();
+  const list = STATE.directory.myGroupMembers.filter(m => !q || m.code.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+  document.getElementById('dirMyGroupBody').innerHTML = list.map(m => `
+    <tr><td><strong>${m.code}</strong></td><td>${escapeHtml(m.name)}</td><td>${m.rank}</td><td>${escapeHtml(m.roleTitle || 'Tiếp viên')}</td></tr>
+  `).join('');
+
+  if (STATE.directory.otherLeaders.length) {
+    document.getElementById('dirLeadersBody').innerHTML = STATE.directory.otherLeaders.map(l => `
+      <tr><td><strong>${l.group}</strong></td><td>${l.code}</td><td>${escapeHtml(l.name)}</td><td><span class="badge badge-navy">${escapeHtml(l.roleTitle)}</span></td></tr>
+    `).join('');
+  }
+}
+
+async function handleChangePwd() {
+  const res = await callServer('apiChangePassword', STATE.token, document.getElementById('oldPwd').value, document.getElementById('newPwd').value);
+  showToast(res.message);
+  if (res.ok) { document.getElementById('oldPwd').value = ''; document.getElementById('newPwd').value = ''; }
+}
+async function handleAdminReset() {
+  const code = document.getElementById('resetTargetCode').value.trim();
+  if (!code) return showToast('Nhập Mã TV cần reset.');
+  const res = await callServer('apiAdminResetPassword', STATE.token, code);
+  showToast(res.message);
+  if (res.ok) document.getElementById('resetTargetCode').value = '';
+}
+
+function switchMainTab(name) {
+  ['Tasks','Report','Create','Directory','Account'].forEach(t => {
+    document.getElementById('tab' + t).classList.toggle('hidden', t !== name);
+    document.getElementById('nav' + t).classList.toggle('active', t === name);
+  });
+  if (name === 'Report') loadReport();
+  if (name === 'Directory') loadDirectory();
+}
+
+function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s) { return escapeHtml(s); }
+
+(function boot() {
+  if (!IS_GAS && !USE_REMOTE_GAS) {
+    document.getElementById('modeBadge').classList.remove('hidden');
+    document.getElementById('demoQuickBox').classList.remove('hidden');
+  }
+  renderQuestionEditors();
+  if (STATE.token) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    loadDashboard();
+  }
+})();
+</script>
+</body>
+</html>
