@@ -464,7 +464,8 @@
         </div>
 
         <div class="card hidden" id="adminResetCard">
-          <div class="card-title">🛠 Cấp Lãnh đạo: Reset mật khẩu Tiếp viên</div>
+          <div class="card-title" id="resetCardTitle">🛠 Reset mật khẩu Tiếp viên</div>
+          <p class="muted" id="resetCardDesc" style="margin-bottom:10px;">Nhập Mã Tiếp Viên quên mật khẩu để xóa mật khẩu cũ và cho phép kích hoạt lại.</p>
           <div class="row-flex">
             <input type="text" id="resetTargetCode" placeholder="Nhập Mã TV (VD: 5973)" style="flex:1">
             <button class="btn btn-outline" onclick="handleAdminReset()">Reset mật khẩu</button>
@@ -862,7 +863,10 @@ async function loadDashboard() {
     document.getElementById('navReport').classList.toggle('hidden', !(isAdmin || isLeader));
     document.getElementById('navCreate').classList.toggle('hidden', !(isAdmin || isLeader));
     document.getElementById('navCreateLbl').textContent = isAdmin ? 'Duyệt/Đăng' : 'Tạo KS';
-    document.getElementById('adminResetCard').classList.toggle('hidden', !isAdmin);
+    document.getElementById('adminResetCard').classList.toggle('hidden', !(isAdmin || isLeader));
+    document.getElementById('resetCardTitle').textContent = isAdmin
+      ? '🛠 Cấp Lãnh đạo: Reset mật khẩu Tiếp viên (Toàn Đội)'
+      : `🛠 Quản lý nhóm ${res.user.group}: Reset mật khẩu thành viên nhóm mình`;
     document.getElementById('driveApprovalCard').classList.toggle('hidden', !isAdmin);
 
     // Chấm đỏ số thông báo Drive chờ duyệt
